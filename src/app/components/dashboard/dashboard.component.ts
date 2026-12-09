@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, OnInit, Signal, signal} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DashboardResult } from 'src/app/models/DashboardResult';
+import { DashboardResult } from 'src/app/models/Result/DashboardResult';
 import { CardService } from 'src/app/services/card.service';
 import { StatistiqueService } from 'src/app/services/statistique.service';
 
@@ -23,12 +23,12 @@ export class DashboardComponent implements OnInit {
     this.cardService.cardsChanged
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        this.statistiqueService.refreshDashboard();
+        this.statistiqueService.loadDashboard();
       });
   }
   
   ngOnInit() {
-    this.statistiqueService.refreshDashboard();
+    this.statistiqueService.loadDashboard();
   }
 
   onDisplayDashboard(){

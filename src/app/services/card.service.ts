@@ -3,7 +3,7 @@ import { Card } from 'src/app/models/Card';
 import { tableName } from 'src/app/constants/table-names';
 import { StorageService } from './capacitor.services.common/storage-service';
 import { CardFilter } from 'src/app/models/CardFilter';
-import { PagedCardResult } from 'src/app/models/PagedCardResult';
+import { PagedCardResult } from 'src/app/models/Result/PagedCardResult';
 import { CardSort } from 'src/app/models/CardSort';
 import { SortEnum } from 'src/app/constants/SortEnum';
 import { Subject } from 'rxjs';

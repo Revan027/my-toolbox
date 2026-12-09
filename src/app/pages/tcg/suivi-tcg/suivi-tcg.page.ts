@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Capacitor } from '@capacitor/core';
 import { InfiniteScrollCustomEvent } from '@ionic/angular';
 import { MOCK_CARDS } from 'src/app/constants/mock-data';
-import { PagedCardResult } from 'src/app/models/PagedCardResult';
+import { PagedCardResult } from 'src/app/models/Result/PagedCardResult';
 import { CardService } from 'src/app/services/card.service';
 import { FileService } from 'src/app/services/capacitor.services.common/file.service';
 import { pageTransition } from 'src/app/animations/page-transition.animation';

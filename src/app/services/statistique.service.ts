@@ -5,8 +5,13 @@ import { Card } from '../models/Card';
 import { DataLineChart } from '../models/DataLineChart';
 import moment from 'moment';
 import { PeriodEnum } from '../constants/PeriodEnum';
-import { MetricBannerResult } from '../models/MetricBannerResult';
-import { DashboardResult } from '../models/DashboardResult';
+import { MetricBannerResult } from '../models/Result/MetricBannerResult';
+import { DashboardResult } from '../models/Result/DashboardResult';
+import { ExpensiveCardResult } from '../models/Result/ExpensiveCardResult';
+import { CollectionValueChartResult } from '../models/Result/CollectionValueChartResult';
+import { BreakdownChartResult } from '../models/Result/BreakdownChartResult';
+import { AdvancementResult } from '../models/Result/AdvancementResult';
+import { ChartService } from './chart.service';
 
 
 @Injectable({
@@ -15,11 +20,19 @@ import { DashboardResult } from '../models/DashboardResult';
 export class StatistiqueService {  
     private _metricBannerResult = signal<MetricBannerResult>(new MetricBannerResult());
     private _dashboardResult = signal<DashboardResult>(new DashboardResult());
+    private _expensiveCardResult = signal<ExpensiveCardResult>(new ExpensiveCardResult());
+    private _collectionValueChartResult = signal<CollectionValueChartResult>(new CollectionValueChartResult());
+    private _breakdownChartResult = signal<BreakdownChartResult>(new BreakdownChartResult());
+    private _advancementResult = signal<AdvancementResult>(new AdvancementResult());
 
     metricBannerResult = this._metricBannerResult.asReadonly();
     dashboardResult = this._dashboardResult.asReadonly();
+    expensiveCardResult = this._expensiveCardResult.asReadonly();
+    collectionValueChartResult = this._collectionValueChartResult.asReadonly();
+    breakdownChartResult = this._breakdownChartResult.asReadonly();
+    advancementResult = this._advancementResult.asReadonly();
 
-    constructor(private storageService: StorageService) {
+    constructor(private storageService: StorageService, private chartService: ChartService) {
         moment.locale('fr');
     }
 
@@ -291,7 +304,7 @@ export class StatistiqueService {
         return lines;
     }   
 
-    async resfreshMetricBanner(): Promise<void>{
+    async loadMetricBanner(): Promise<void>{
         const totalPurchaseValue = await this.countPurchaseValueCards();
         const totalMarketValue = await this.countMarketValueCards();
 
@@ -304,8 +317,7 @@ export class StatistiqueService {
         this.setMetricBannerResult(metricBannerResult);
     }
 
-    async refreshDashboard(){
-       
+    async loadDashboard(){    
         const [totalCard, totalMissingCard, totalAcquiredCard] = await Promise.all([
             this.countCards(),
             this.countMissingCards(),
@@ -322,11 +334,84 @@ export class StatistiqueService {
         this.setDashboardResult(dashboardResult);
     }
 
+    async loadExpensiveCardResult(){    
+        Promise.all([
+            this.getMostExpensiveCard(),
+        ])
+        .then((result) => {
+            let expensiveCardResult = new ExpensiveCardResult();  
+            expensiveCardResult.cards = result[0];
+
+            this.setExpensiveCardResult(expensiveCardResult);
+        });
+    }
+
+    async loadCollectionValueChartResult(periods: string[]){    
+        Promise.all([
+            this.getTotalPurchaseChart(periods[0], periods[1]), 
+            this.getTotalMarketValueChart(periods[0], periods[1]),
+        ])
+        .then((result) => {
+            let collectionValueChartResult = new CollectionValueChartResult();  
+            collectionValueChartResult.totalValueChart = this.chartService.buildLineArea(result[0], result[1]);
+
+            this.setCollectionValueChartResult(collectionValueChartResult); 
+        });   
+    }
+
+    async loadBreakdownChartResult(){    
+        Promise.all([
+            this.getBreakdownCategoryChart(),
+            this.getBreakdownAcquisitionChart(),
+        ])
+        .then((result) => {
+            let breakdownChartResult = new BreakdownChartResult();  
+            breakdownChartResult.categoryChart = this.chartService.buildPie(result[0]);
+            breakdownChartResult.acquisitionChart = this.chartService.buildPie(result[1]);
+
+            this.setBreakdownChartResult(breakdownChartResult);
+        });    
+    }
+
+    async loadAdvancementResult(){    
+        Promise.all([
+            this.getPercentageGenerationCompletion(1),
+            this.getPercentageGenerationCompletion(2),
+            this.getPercentageLegendaryCompletion(),
+            this.getPercentageGlobalCompletion(),
+        ])
+        .then((result) => {
+            let advancementResult = new AdvancementResult();  
+            advancementResult.percentageCompletionGeneration1 = result[0];
+            advancementResult.percentageCompletionGeneration2 = result[1];
+            advancementResult.percentageCompletionLegendary = result[2];
+            advancementResult.percentageCompletionGlobal = result[3];
+
+            this.setAdvancementResult(advancementResult);
+        });    
+    }
+
     setMetricBannerResult(value: MetricBannerResult): void{
         this._metricBannerResult.set({...value})
     }
 
     setDashboardResult(value: DashboardResult): void{
         this._dashboardResult.set({...value})
+    }
+
+    setExpensiveCardResult(value: ExpensiveCardResult): void{
+        this._expensiveCardResult.set({...value})
+    }
+
+    setCollectionValueChartResult(value: CollectionValueChartResult): void{
+        this._collectionValueChartResult.set({...value})
+    }
+
+    setBreakdownChartResult(value: BreakdownChartResult): void{
+        this._breakdownChartResult.set({...value})
+    }
+
+    setAdvancementResult(value: AdvancementResult): void{
+        this._advancementResult.set({...value})
     }
 }

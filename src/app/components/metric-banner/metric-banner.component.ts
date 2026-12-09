@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, OnInit, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MetricBannerResult } from 'src/app/models/MetricBannerResult';
+import { MetricBannerResult } from 'src/app/models/Result/MetricBannerResult';
 import { CardPricingService } from 'src/app/services/card-pricing.service';
 import { CardService } from 'src/app/services/card.service';
 import { StatistiqueService } from 'src/app/services/statistique.service';
@@ -27,17 +27,17 @@ export class MetricBannerComponent implements OnInit {
     this.cardService.cardsChanged
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        this.statistiqueService.resfreshMetricBanner();
+        this.statistiqueService.loadMetricBanner();
       }); 
 
     this.cardPricingService.pricingChanged
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-          this.statistiqueService.resfreshMetricBanner();
+          this.statistiqueService.loadMetricBanner();
       });
   }
 
   ngOnInit() {
-    this.statistiqueService.resfreshMetricBanner();
+    this.statistiqueService.loadMetricBanner();
   }
 }
