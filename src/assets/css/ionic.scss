@@ -147,3 +147,18 @@ ion-grid.grid-cards{
   height: 10px;
   margin-top: 3px;
 }
+
+//MENU
+ion-tab-bar {
+  --background: #ffffff;
+  border-top: 1px solid #e5e5e5;
+  height: 64px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.app-version{
+  position: absolute;
+  bottom: 5px;
+  right: 10px;
+  font-size: var(--font-size-xxs);
+}

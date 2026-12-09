@@ -1,5 +1,6 @@
-import { Component, computed, DestroyRef, inject, OnInit, Signal, signal} from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, Signal, signal} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DashboardResult } from 'src/app/models/DashboardResult';
 import { CardService } from 'src/app/services/card.service';
 import { StatistiqueService } from 'src/app/services/statistique.service';
 
@@ -13,43 +14,21 @@ export class DashboardComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   protected displayDashboard = signal<boolean | undefined>(true);
-  protected totalCard = signal<number>(0);
-  protected totalMissingCard = signal<number>(0);
-  protected totalAcquiredCard = signal<number>(0);
 
-  protected averagePrice: Signal<number>;
-  protected percentageCompletion: Signal<number>;
+  protected dashboardResult: Signal<DashboardResult>;
 
-  constructor(private statistiqueService: StatistiqueService, private cardService: CardService, ) {
-    this.averagePrice = computed<number>(() =>
-      this.statistiqueService.getAveragePrice(this.statistiqueService.totalPurchaseValue(), this.totalCard())
-    );
-
-    this.percentageCompletion = computed<number>(() =>
-      this.statistiqueService.getCompletionPercentage(this.totalAcquiredCard(), this.totalCard())
-    );
-
+  constructor(private statistiqueService: StatistiqueService, private cardService: CardService) {
+    this.dashboardResult =  this.statistiqueService.dashboardResult;
+    
     this.cardService.cardsChanged
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        this.initDashboard()
+        this.statistiqueService.refreshDashboard();
       });
   }
   
   ngOnInit() {
-    this.initDashboard();
-  }
-
-  async initDashboard(){
-    const [totalCard, totalMissingCard, totalAcquiredCard] = await Promise.all([
-      this.statistiqueService.countTotalCard(),
-      this.statistiqueService.countTotalMissingCard(),
-      this.statistiqueService.countTotalAcquiredCard(),
-    ]);
-
-    this.setTotalCard(totalCard);
-    this.setTotalMissingCard(totalMissingCard);
-    this.setTotalAcquiredCard(totalAcquiredCard);
+    this.statistiqueService.refreshDashboard();
   }
 
   onDisplayDashboard(){
@@ -65,16 +44,4 @@ export class DashboardComponent implements OnInit {
   setDisplayDashboard(value: boolean | undefined){
     this.displayDashboard.set(value)
   } 
-
-  setTotalCard(value: number){
-    this.totalCard.set(value)
-  } 
-
-  setTotalMissingCard(value: number){
-    this.totalMissingCard.set(value)
-  } 
-
-  setTotalAcquiredCard(value: number){
-    this.totalAcquiredCard.set(value)
-  }
 }

@@ -64,12 +64,12 @@ export class StatsPage {
         const periods = this.statistiqueService.getPeriods(this.activeCurrentPeriod());
 
         const p1 = this.statistiqueService.getMostExpensiveCard();
-        const p2 = this.statistiqueService.getCategoryChart();
-        const p3 = this.statistiqueService.getAcquisitionChart();
-        const p4 = this.statistiqueService.getCompletionGeneration(1);
-        const p5 = this.statistiqueService.getCompletionGeneration(2);
-        const p6 = this.statistiqueService.getCompletionLegendary();
-        const p7 = this.statistiqueService.getCompletionGlobal();
+        const p2 = this.statistiqueService.getBreakdownCategoryChart();
+        const p3 = this.statistiqueService.getBreakdownAcquisitionChart();
+        const p4 = this.statistiqueService.getPercentageGenerationCompletion(1);
+        const p5 = this.statistiqueService.getPercentageGenerationCompletion(2);
+        const p6 = this.statistiqueService.getPercentageLegendaryCompletion();
+        const p7 = this.statistiqueService.getPercentageGlobalCompletion();
         const p8 = this.statistiqueService.getTotalPurchaseChart(periods[0], periods[1]);  
         const p9 = this.cardPricingService.getDaysPastUpdated();
         const p10 = this.statistiqueService.getTotalMarketValueChart(periods[0], periods[1]);  

@@ -1,5 +1,6 @@
 import { Component, DestroyRef, inject, OnInit, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MetricBannerResult } from 'src/app/models/MetricBannerResult';
 import { CardPricingService } from 'src/app/services/card-pricing.service';
 import { CardService } from 'src/app/services/card.service';
 import { StatistiqueService } from 'src/app/services/statistique.service';
@@ -13,10 +14,7 @@ import { StatistiqueService } from 'src/app/services/statistique.service';
 export class MetricBannerComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
-  protected totalPurchaseValue: Signal<number>;
-  protected progressPurchasePercentage: Signal<number>;
-  protected totalMarketValue: Signal<number>;
-  protected progressMarketPercentage: Signal<number>;
+  protected metricBannerResult: Signal<MetricBannerResult>;
 
   constructor(
     private statistiqueService: StatistiqueService, 
@@ -24,10 +22,7 @@ export class MetricBannerComponent implements OnInit {
     private cardPricingService: CardPricingService
   ) 
   {
-    this.totalPurchaseValue = this.statistiqueService.totalPurchaseValue;
-    this.progressPurchasePercentage = this.statistiqueService.progressionPurchasePercentage;
-    this.totalMarketValue = this.statistiqueService.totalMarketValue;
-    this.progressMarketPercentage = this.statistiqueService.progressionMarketPercentage;
+    this.metricBannerResult = this.statistiqueService.metricBannerResult;
 
     this.cardService.cardsChanged
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -42,5 +37,7 @@ export class MetricBannerComponent implements OnInit {
       });
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.statistiqueService.resfreshMetricBanner();
+  }
 }

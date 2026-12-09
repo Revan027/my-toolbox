@@ -17,7 +17,7 @@ export class TCGDexService {
         return this.httpService.get<TCGDexCardLight[]>(`${environment.apiTCGDexBaseUrl}/${language}/cards`, {name: cardName.trim()});
     }
 
-    getCard(id: string, language: string = "fr"): Observable<TCGDexCard>{
+    private getCard(id: string, language: string = "fr"): Observable<TCGDexCard>{
         return this.httpService.get<TCGDexCard>(`${environment.apiTCGDexBaseUrl}/${language}/cards/${id}`);
     }
 

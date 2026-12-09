@@ -17,7 +17,7 @@
          </div>
 
          <p class="grid-counters-card-footer metric-number--17152">
-            {{totalCard()}}
+            {{dashboardResult().totalCard}}
          </p>
       </div>
 
@@ -32,7 +32,7 @@
          </div>
 
          <p class="grid-counters-card-footer metric-number--17152">
-            {{totalAcquiredCard()}}
+            {{dashboardResult().totalAcquiredCard}}
          </p>
       </div>
 
@@ -47,7 +47,7 @@
          </div>
 
          <p class="grid-counters-card-footer metric-number--17152">
-            {{totalMissingCard()}}
+            {{dashboardResult().totalMissingCard}}
          </p>
       </div>
 
@@ -62,12 +62,12 @@
          </div>
 
          <p class="grid-counters-card-footer metric-number--17152">
-            {{ averagePrice() | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+            {{ dashboardResult().averagePrice | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
          </p>
       </div>
    </div>
 
    <div class="card ion-margin-top">
-      <app-progress-bar libelle="Complétion" [currentValue]="percentageCompletion()"></app-progress-bar>
+      <app-progress-bar libelle="Complétion" [currentValue]="dashboardResult().percentageCompletion"></app-progress-bar>
    </div>
 </div>

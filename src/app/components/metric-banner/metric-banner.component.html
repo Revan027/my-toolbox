@@ -10,19 +10,19 @@
 
             <ion-col size="auto" class="p-0">
             <span class="main-metric-number">
-                {{ totalPurchaseValue() | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+                {{ metricBannerResult().totalPurchaseValue | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
             </span>
         </ion-col>
 
         <ion-col size="auto" class="p-0">
-            <span class="metric-banner-stats positive meta-text" [class.positive]="progressPurchasePercentage() > 0" [class.negative]="progressPurchasePercentage() <= 0">
-                @if(progressPurchasePercentage() > 0){
+            <span class="metric-banner-stats positive meta-text" [class.positive]="metricBannerResult().progressPurchasePercentage > 0" [class.negative]="metricBannerResult().progressPurchasePercentage <= 0">
+                @if(metricBannerResult().progressPurchasePercentage > 0){
                     <ion-icon name="trending-up-outline"></ion-icon>
                 }
                 @else{
                     <ion-icon name="trending-down-outline"></ion-icon>
                 }
-                <span>{{progressPurchasePercentage() | number:'1.0-1'}} % sur le mois</span>
+                <span>{{metricBannerResult().progressPurchasePercentage | number:'1.0-1'}} % sur le mois</span>
             </span>
         </ion-col>
     </ion-row>
@@ -36,19 +36,19 @@
 
             <ion-col size="auto" class="p-0">
             <span class="main-metric-number">
-                {{ totalMarketValue() | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+                {{ metricBannerResult().totalMarketValue | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
             </span>
         </ion-col>
 
         <ion-col size="auto" class="p-0">
-            <span class="metric-banner-stats positive meta-text" [class.positive]="progressMarketPercentage() > 0" [class.negative]="progressMarketPercentage() <= 0">
-                @if(progressMarketPercentage() > 0){
+            <span class="metric-banner-stats positive meta-text" [class.positive]="metricBannerResult().progressMarketPercentage > 0" [class.negative]="metricBannerResult().progressMarketPercentage <= 0">
+                @if(metricBannerResult().progressMarketPercentage > 0){
                     <ion-icon name="trending-up-outline"></ion-icon>
                 }
                 @else{
                     <ion-icon name="trending-down-outline"></ion-icon>
                 }
-                <span>{{progressMarketPercentage() | number:'1.0-1'}} % sur le mois</span>
+                <span>{{metricBannerResult().progressMarketPercentage | number:'1.0-1'}} % sur le mois</span>
             </span>
         </ion-col>
     </ion-row>
