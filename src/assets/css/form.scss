@@ -89,18 +89,31 @@ ion-button.button--main {
     --background-hover: var(--color-B9AEE8);
     --background-activated: var(--color-6B3FF7);
     --background-focused: var(--color-6B3FF7);
-
     --color: white;
-
     --border-radius: 10px;
     --border-style: none;
-
     --box-shadow: var(--color-box-shadow);
-
     --padding-start: 30px;
     --padding-end: 30px;
     --padding-top: 15px;
     --padding-bottom: 15px;
+    text-transform: none; 
+}
+
+ion-button.button--icon {
+    @include f.button-text;
+    --background: var(--color-6B3FF7);
+    --background-hover: var(--color-B9AEE8);
+    --background-activated: var(--color-6B3FF7);
+    --background-focused: var(--color-6B3FF7);
+    --color: white;
+    --border-radius: 10px;
+    --border-style: none;
+    --box-shadow: var(--color-box-shadow);
+    --padding-start: 10px;
+    --padding-end: 10px;
+    --padding-top: 5px;
+    --padding-bottom: 5px;
     text-transform: none; 
 }
 

@@ -7,4 +7,5 @@ export const tableName = {
     cardCondition: 'CardCondition',
     cardHistoryPricing: 'CardHistoryPricing',
     cardHistoryPeriod: 'CardHistoryPeriod',
+    task: 'Task',
 };

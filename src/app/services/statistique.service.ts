@@ -329,7 +329,7 @@ export class StatistiqueService {
         dashboardResult.totalMissingCard = totalMissingCard;
         dashboardResult.totalAcquiredCard = totalAcquiredCard;
         dashboardResult.averagePrice = this.getAveragePrice(await this.countPurchaseValueCards(), totalCard);
-        dashboardResult.percentageCompletion = this.getAveragePrice(totalAcquiredCard, totalCard);
+        dashboardResult.percentageCompletion = this.getPercentage(totalAcquiredCard, totalCard);
 
         this.setDashboardResult(dashboardResult);
     }
@@ -366,7 +366,7 @@ export class StatistiqueService {
         ])
         .then((result) => {
             let breakdownChartResult = new BreakdownChartResult();  
-            breakdownChartResult.categoryChart = this.chartService.buildPie(result[0]);
+            breakdownChartResult.categoryChart = this.chartService.buildPie(result[0], true);
             breakdownChartResult.acquisitionChart = this.chartService.buildPie(result[1]);
 
             this.setBreakdownChartResult(breakdownChartResult);

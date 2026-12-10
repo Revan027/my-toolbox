@@ -126,14 +126,14 @@ ion-grid.grid-cards{
 }
 
 .card,
-.card--full {
+.card--no-padding {
   padding: 14px 16px;
   border-radius: 16px;
   border: 1px solid var(--color-EDEBF4);
   background: white;
 }
 
-.card--full{ 
+.card--no-padding{ 
   padding: 0;
 
   .card-content{

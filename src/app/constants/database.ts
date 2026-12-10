@@ -1,7 +1,16 @@
 import { tableName } from './table-names';
 
 export const DB_NAME = 'todo_list_db';
-export const DB_VERSION = 9;
+export const DB_VERSION = 10;
+
+export const version10: string[] = [
+  `CREATE TABLE ${tableName.task} (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    statusID INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    creationDATE TEXT NOT NULL
+  );`,
+];
 
 export const version9: string[] = [
   `CREATE TABLE ${tableName.cardHistoryPricing} (
@@ -280,5 +289,6 @@ export const DB_UPGRADES = [
   { toVersion: 6, statements: version6 }, 
   { toVersion: 7, statements: version7 },
   { toVersion: 8, statements: version8 },
-  { toVersion: 9, statements: version9 }, 
+  { toVersion: 9, statements: version9 },
+  { toVersion: 10, statements: version10 },  
 ];

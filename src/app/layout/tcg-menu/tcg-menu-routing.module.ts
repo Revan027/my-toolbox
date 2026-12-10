@@ -27,6 +27,13 @@ const routes: Routes = [
                     ),
             },
             {
+                path: 'taches',
+                loadChildren: () =>
+                    import('../../pages/tcg/task/task.module').then(
+                        (m) => m.TaskPageModule,
+                    ),
+            },
+            {
                 path: 'backup',
                 loadChildren: () =>
                     import('../../pages/tcg/backup/backup.module').then(

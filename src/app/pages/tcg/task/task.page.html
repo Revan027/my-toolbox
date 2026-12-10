@@ -1,0 +1,40 @@
+<ion-header [translucent]="true">
+   <ion-toolbar>
+      <div class="header-content">
+         <div class="hearder-icon">
+           <ion-icon aria-hidden="true" name="checkmark-done-outline"></ion-icon>
+         </div>
+
+        <div class="header-text">
+            <span class="header-title page-title">Taches</span> 
+         
+            <span class="meta-text">
+               3 en cours · 2 cochées
+            </span> 
+         </div>          
+      </div>
+   </ion-toolbar>  
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="card ion-margin-bottom">
+
+      <form [formGroup]="creationformGroup" novalidate>
+         <ion-row>
+            <ion-col>
+               <input placeholder="Nouvelle tâche..." type="text" formControlName="name" />
+
+               @if(creationformGroup.controls['name'].invalid && (creationformGroup.controls['name'].dirty || creationformGroup.controls['name'].touched)){
+                  <ion-text class="alert info-text alert-danger" color="danger">Une tâche est requise</ion-text>
+               }
+            </ion-col>
+
+            <ion-col size="auto">
+               <ion-button class="button--icon" [disabled]="creationformGroup.invalid">
+                  <ion-icon name="add"></ion-icon>            
+               </ion-button>
+            </ion-col>
+         </ion-row>          
+      </form>
+   </div>
+</ion-content>
