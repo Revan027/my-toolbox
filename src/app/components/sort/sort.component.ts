@@ -1,4 +1,4 @@
-import { Component, Signal, ViewChild } from '@angular/core';
+import { Component, Signal, viewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { IonModal } from '@ionic/angular';
 import { SortEnum } from 'src/app/constants/SortEnum';
@@ -12,7 +12,7 @@ import { CardService } from 'src/app/services/card.service';
     styleUrls: ['./sort.component.scss'],
 })
 export class SortComponent {
-    @ViewChild('modalSorts') modalSorts!: IonModal;
+    modalSorts = viewChild<IonModal>('modalSorts');
 
     private cardSort: Signal<CardSort>;
 
@@ -37,7 +37,8 @@ export class SortComponent {
         if(event.detail.checked){
             this.formGroup.get("nameAscending")?.disable();
             this.formGroup.get("generationAscending")?.disable();
-        }else{
+        }
+        else{
             this.formGroup.get("nameAscending")?.enable();
             this.formGroup.get("generationAscending")?.enable();
         }
@@ -46,7 +47,8 @@ export class SortComponent {
     onChangeMainSort(event: CustomEvent){
         if(this.formGroup.get("nameAscending")?.value === false && this.formGroup.get("generationAscending")?.value === false){
              this.formGroup.get("priceAscending")?.enable();
-        }else{
+        }
+        else{
             this.formGroup.get("priceAscending")?.disable();
         }
     }
@@ -57,7 +59,7 @@ export class SortComponent {
         cardSort.nameAscending = datas.nameAscending;
         cardSort.priceAscending = datas.priceAscending;
 
-        this.modalSorts.dismiss();
+        this.modalSorts()?.dismiss();
 
         this.cardService.setCardSort(cardSort);
     }

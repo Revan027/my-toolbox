@@ -25,6 +25,11 @@ const routes: Routes = [
         path: '**',
         redirectTo: '',
     },
+  {
+    path: 'task',
+    loadChildren: () => import('./pages/tcg/task/task.module').then( m => m.TaskPageModule)
+  },
+
 ];
 @NgModule({
     imports: [

@@ -5,27 +5,38 @@ import { Card } from '../models/Card';
 import { DataLineChart } from '../models/DataLineChart';
 import moment from 'moment';
 import { PeriodEnum } from '../constants/PeriodEnum';
+import { MetricBannerResult } from '../models/Result/MetricBannerResult';
+import { DashboardResult } from '../models/Result/DashboardResult';
+import { ExpensiveCardResult } from '../models/Result/ExpensiveCardResult';
+import { CollectionValueChartResult } from '../models/Result/CollectionValueChartResult';
+import { BreakdownChartResult } from '../models/Result/BreakdownChartResult';
+import { AdvancementResult } from '../models/Result/AdvancementResult';
+import { ChartService } from './chart.service';
 
 
 @Injectable({
     providedIn: 'root',
 })
 export class StatistiqueService {  
-    private _progressionPurchasePercentage = signal<number>(0);
-    private _totalPurchaseValue = signal<number>(0);
-    private _progressionMarketPercentage = signal<number>(0);
-    private _totalMarketValue = signal<number>(0);
+    private _metricBannerResult = signal<MetricBannerResult>(new MetricBannerResult());
+    private _dashboardResult = signal<DashboardResult>(new DashboardResult());
+    private _expensiveCardResult = signal<ExpensiveCardResult>(new ExpensiveCardResult());
+    private _collectionValueChartResult = signal<CollectionValueChartResult>(new CollectionValueChartResult());
+    private _breakdownChartResult = signal<BreakdownChartResult>(new BreakdownChartResult());
+    private _advancementResult = signal<AdvancementResult>(new AdvancementResult());
 
-    progressionPurchasePercentage = this._progressionPurchasePercentage.asReadonly();
-    totalPurchaseValue = this._totalPurchaseValue.asReadonly();
-    progressionMarketPercentage = this._progressionMarketPercentage.asReadonly();
-    totalMarketValue = this._totalMarketValue.asReadonly();
+    metricBannerResult = this._metricBannerResult.asReadonly();
+    dashboardResult = this._dashboardResult.asReadonly();
+    expensiveCardResult = this._expensiveCardResult.asReadonly();
+    collectionValueChartResult = this._collectionValueChartResult.asReadonly();
+    breakdownChartResult = this._breakdownChartResult.asReadonly();
+    advancementResult = this._advancementResult.asReadonly();
 
-    constructor(private storageService: StorageService) {
+    constructor(private storageService: StorageService, private chartService: ChartService) {
         moment.locale('fr');
     }
 
-    private async countCompletionByGeneration(generationID: number, isAcquired: boolean | undefined = undefined): Promise<number>{
+    private async countCardsByGeneration(generationID: number, isAcquired: boolean | undefined = undefined): Promise<number>{
         let result = await this.storageService.getDb().query(`
             SELECT COUNT(*) as totalCount
             FROM ${tableName.card} as card
@@ -34,7 +45,7 @@ export class StatistiqueService {
         return result.values != undefined ? result.values[0].totalCount : 0
     }  
     
-    private async countLegendary(isAcquired: boolean | undefined = undefined): Promise<number>{
+    private async countLegendaryCards(isAcquired: boolean | undefined = undefined): Promise<number>{
         let result = await this.storageService.getDb().query(`
             SELECT COUNT(*) as totalCount
             FROM ${tableName.card} as card
@@ -43,14 +54,14 @@ export class StatistiqueService {
         return result.values != undefined ? result.values[0].totalCount : 0
     }
     
-    async countTotalPurchaseValue(): Promise<number>{
+    async countPurchaseValueCards(): Promise<number>{
         let result = await this.storageService.getDb().query(`
             SELECT SUM(averagePrice) as totalCount FROM ${tableName.card}`);
         
         return result.values != undefined && result.values[0].totalCount != null ? result.values[0].totalCount : 0
     }
 
-    async countTotalMarketValue(): Promise<number>{
+    async countMarketValueCards(): Promise<number>{
         let result = await this.storageService.getDb().query(`
             SELECT AVG(total_par_periode) AS totalCount
             FROM (
@@ -62,14 +73,14 @@ export class StatistiqueService {
         return result.values != undefined && result.values[0].totalCount != null ? result.values[0].totalCount : 0
     }
 
-    async countTotalCard(): Promise<number>{
+    async countCards(): Promise<number>{
         let result = await this.storageService.getDb().query(`
             SELECT COUNT(*) as totalCount FROM ${tableName.card}`);
         
         return result.values != undefined ? result.values[0].totalCount : 0
     }
 
-    async countTotalMissingCard(): Promise<number>{
+    async countMissingCards(): Promise<number>{
         let result = await this.storageService.getDb().query(`
             SELECT COUNT(*) as totalCount FROM ${tableName.card} 
             WHERE isAcquired IS FALSE`);
@@ -77,7 +88,7 @@ export class StatistiqueService {
         return result.values != undefined ? result.values[0].totalCount : 0
     }
 
-    async countTotalAcquiredCard(): Promise<number>{
+    async countAcquiredCards(): Promise<number>{
         let result = await this.storageService.getDb().query(`
             SELECT COUNT(*) as totalCount FROM ${tableName.card} 
             WHERE isAcquired IS TRUE`);
@@ -89,7 +100,7 @@ export class StatistiqueService {
         return totalValue / totalCard;
     }
 
-    getCompletionPercentage(currentValue: number, total: number): number{
+    getPercentage(currentValue: number, total: number): number{
         return (100 * currentValue) / total;
     }
 
@@ -97,7 +108,7 @@ export class StatistiqueService {
         return ((finalValue - initValue) / initValue) * 100;
     }
 
-    async getPurchaseProgressionByMonth(currentValue: number): Promise<number>{
+    async getMonthlyPurchaseProgressPercentage(currentValue: number): Promise<number>{
         const periods = this.getPeriods(PeriodEnum.PREVIOUS_MONTH);
         
         // récupération de la valeur du mois dernier
@@ -111,7 +122,7 @@ export class StatistiqueService {
         return this.getProgressionPercentage(initValue, currentValue);
     }
 
-    async getMarketProgressionByMonth(currentValue: number): Promise<number>{
+    async getMonthlyMarketProgressPercentage(currentValue: number): Promise<number>{
         const periods = this.getPeriods(PeriodEnum.PREVIOUS_MONTH);
         
         // récupération de la valeur du mois dernier
@@ -167,25 +178,25 @@ export class StatistiqueService {
         return cards;
     }
 
-    async getCompletionLegendary(): Promise<number>{
-        const total = await this.countLegendary();
-        const currentValue = await this.countLegendary(true);
+    async getPercentageLegendaryCompletion(): Promise<number>{
+        const total = await this.countLegendaryCards();
+        const currentValue = await this.countLegendaryCards(true);
 
-        return this.getCompletionPercentage(currentValue, total);
+        return this.getPercentage(currentValue, total);
     }
 
-    async getCompletionGeneration(generationID: number): Promise<number>{
-        const total = await this.countCompletionByGeneration(generationID);
-        const currentValue = await this.countCompletionByGeneration(generationID, true);
+    async getPercentageGenerationCompletion(generationID: number): Promise<number>{
+        const total = await this.countCardsByGeneration(generationID);
+        const currentValue = await this.countCardsByGeneration(generationID, true);
 
-        return this.getCompletionPercentage(currentValue, total);
+        return this.getPercentage(currentValue, total);
     }
 
-    async getCompletionGlobal(): Promise<number>{
-        const total = await this.countTotalCard();
-        const currentValue = await this.countTotalAcquiredCard();
+    async getPercentageGlobalCompletion(): Promise<number>{
+        const total = await this.countCards();
+        const currentValue = await this.countAcquiredCards();
 
-        return this.getCompletionPercentage(currentValue, total);
+        return this.getPercentage(currentValue, total);
     }
     
     async getTotalPurchaseChart(startBegin: string, endBegin: string): Promise<DataLineChart[]>{   
@@ -258,7 +269,7 @@ export class StatistiqueService {
         return dataLinesChart;
     }
 
-    async getCategoryChart(): Promise<DataLineChart[]>{
+    async getBreakdownCategoryChart(): Promise<DataLineChart[]>{
         let result = await this.storageService.getDb().query(`
             SELECT COUNT(*) as totalCount, 
             CASE 
@@ -276,7 +287,7 @@ export class StatistiqueService {
         return lines;
     } 
 
-    async getAcquisitionChart(): Promise<DataLineChart[]>{
+    async getBreakdownAcquisitionChart(): Promise<DataLineChart[]>{
         let result = await this.storageService.getDb().query(`
             SELECT COUNT(*) as totalCount, 
             CASE 
@@ -293,30 +304,114 @@ export class StatistiqueService {
         return lines;
     }   
 
-    async resfreshMetricBanner(): Promise<void>{
-        const totalPurchaseValue = await this.countTotalPurchaseValue();
-        const totalMarketValue = await this.countTotalMarketValue();
+    async loadMetricBanner(): Promise<void>{
+        const totalPurchaseValue = await this.countPurchaseValueCards();
+        const totalMarketValue = await this.countMarketValueCards();
 
-        this.setTotalPurchaseValue(totalPurchaseValue);
-        this.setProgressionPurchasePercentage(await this.getPurchaseProgressionByMonth(totalPurchaseValue));
+        let metricBannerResult = new MetricBannerResult();
+        metricBannerResult.progressMarketPercentage = await this.getMonthlyMarketProgressPercentage(totalMarketValue);
+        metricBannerResult.progressPurchasePercentage = await this.getMonthlyPurchaseProgressPercentage(totalPurchaseValue);
+        metricBannerResult.totalMarketValue = totalMarketValue;
+        metricBannerResult.totalPurchaseValue = totalPurchaseValue;
 
-        this.setTotalMarketValue(totalMarketValue);
-        this.setProgressionMarketPercentage(await this.getMarketProgressionByMonth(totalMarketValue));
+        this.setMetricBannerResult(metricBannerResult);
     }
 
-    setProgressionPurchasePercentage(value: number): void{
-        this._progressionPurchasePercentage.set(value)
+    async loadDashboard(){    
+        const [totalCard, totalMissingCard, totalAcquiredCard] = await Promise.all([
+            this.countCards(),
+            this.countMissingCards(),
+            this.countAcquiredCards(),
+        ]);
+
+        let dashboardResult = new DashboardResult();
+        dashboardResult.totalCard = totalCard;
+        dashboardResult.totalMissingCard = totalMissingCard;
+        dashboardResult.totalAcquiredCard = totalAcquiredCard;
+        dashboardResult.averagePrice = this.getAveragePrice(await this.countPurchaseValueCards(), totalCard);
+        dashboardResult.percentageCompletion = this.getPercentage(totalAcquiredCard, totalCard);
+
+        this.setDashboardResult(dashboardResult);
     }
 
-    setTotalPurchaseValue(value: number): void{
-        this._totalPurchaseValue.set(value)
-    } 
+    async loadExpensiveCardResult(){    
+        Promise.all([
+            this.getMostExpensiveCard(),
+        ])
+        .then((result) => {
+            let expensiveCardResult = new ExpensiveCardResult();  
+            expensiveCardResult.cards = result[0];
 
-    setProgressionMarketPercentage(value: number): void{
-        this._progressionMarketPercentage.set(value)
+            this.setExpensiveCardResult(expensiveCardResult);
+        });
     }
 
-    setTotalMarketValue(value: number): void{
-        this._totalMarketValue.set(value)
-    } 
+    async loadCollectionValueChartResult(periods: string[]){    
+        Promise.all([
+            this.getTotalPurchaseChart(periods[0], periods[1]), 
+            this.getTotalMarketValueChart(periods[0], periods[1]),
+        ])
+        .then((result) => {
+            let collectionValueChartResult = new CollectionValueChartResult();  
+            collectionValueChartResult.totalValueChart = this.chartService.buildLineArea(result[0], result[1]);
+
+            this.setCollectionValueChartResult(collectionValueChartResult); 
+        });   
+    }
+
+    async loadBreakdownChartResult(){    
+        Promise.all([
+            this.getBreakdownCategoryChart(),
+            this.getBreakdownAcquisitionChart(),
+        ])
+        .then((result) => {
+            let breakdownChartResult = new BreakdownChartResult();  
+            breakdownChartResult.categoryChart = this.chartService.buildPie(result[0], true);
+            breakdownChartResult.acquisitionChart = this.chartService.buildPie(result[1]);
+
+            this.setBreakdownChartResult(breakdownChartResult);
+        });    
+    }
+
+    async loadAdvancementResult(){    
+        Promise.all([
+            this.getPercentageGenerationCompletion(1),
+            this.getPercentageGenerationCompletion(2),
+            this.getPercentageLegendaryCompletion(),
+            this.getPercentageGlobalCompletion(),
+        ])
+        .then((result) => {
+            let advancementResult = new AdvancementResult();  
+            advancementResult.percentageCompletionGeneration1 = result[0];
+            advancementResult.percentageCompletionGeneration2 = result[1];
+            advancementResult.percentageCompletionLegendary = result[2];
+            advancementResult.percentageCompletionGlobal = result[3];
+
+            this.setAdvancementResult(advancementResult);
+        });    
+    }
+
+    setMetricBannerResult(value: MetricBannerResult): void{
+        this._metricBannerResult.set({...value})
+    }
+
+    setDashboardResult(value: DashboardResult): void{
+        this._dashboardResult.set({...value})
+    }
+
+    setExpensiveCardResult(value: ExpensiveCardResult): void{
+        this._expensiveCardResult.set({...value})
+    }
+
+    setCollectionValueChartResult(value: CollectionValueChartResult): void{
+        this._collectionValueChartResult.set({...value})
+    }
+
+    setBreakdownChartResult(value: BreakdownChartResult): void{
+        this._breakdownChartResult.set({...value})
+    }
+
+    setAdvancementResult(value: AdvancementResult): void{
+        this._advancementResult.set({...value})
+    }
 }
