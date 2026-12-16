@@ -301,3 +301,15 @@ ion-datetime-button::part(native){
     padding-left: 16px;
     padding-right: 16px;
 }
+
+
+//CHECKBOX
+ion-checkbox {
+  --size: 24px;
+  --checkbox-background-checked: var(--color-6B3FF7);
+}
+
+ion-checkbox::part(container) {
+  border-radius: 6px;
+  border: 1px solid var(--color-6B3FF7);
+}

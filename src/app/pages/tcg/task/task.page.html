@@ -9,7 +9,13 @@
             <span class="header-title page-title">Taches</span> 
          
             <span class="meta-text">
-               3 en cours · 2 cochées
+               @if(tasksDeleted().length > 0){
+                  {{tasksDeleted().length }} en suppression -
+               }
+
+               @if(tasksModified().length > 0){
+                  {{tasksModified().length }} en modification
+               }
             </span> 
          </div>          
       </div>
@@ -17,7 +23,7 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <div class="card ion-margin-bottom">
+  <div class="card ion-margin-bottom ion-margin-top">
 
       <form [formGroup]="creationformGroup" novalidate>
          <ion-row>
@@ -30,11 +36,67 @@
             </ion-col>
 
             <ion-col size="auto">
-               <ion-button class="button--icon" [disabled]="creationformGroup.invalid">
+               <ion-button class="button--icon" [disabled]="creationformGroup.invalid" (click)="onSubmitCreate(creationformGroup.value)">
                   <ion-icon name="add"></ion-icon>            
                </ion-button>
             </ion-col>
          </ion-row>          
       </form>
    </div>
+
+   <form [formGroup]="editionformGroup">
+      <div class="card">       
+         <div formArrayName="tasks">
+            @for(item of formArrayTasks.controls; track item; let idx = $index ){
+               <div class="meta-text ion-margin-top">
+                  {{ item.get("date")?.value | date: 'dd/MM/yyyy' }}
+               </div>
+
+               <ion-row [formGroupName]="idx" class="ion-padding task-line ion-align-items-center">
+                  <ion-col size="9" class="muted-text ion-align-content-center">
+                     <input type="hidden" formControlName="id" />
+                     <input type="hidden" formControlName="date" />
+
+                     <ion-row class="ion-align-items-center">
+                        <ion-col size="auto">
+                           <ion-checkbox formControlName="status" (ionChange)="onStatusChanged($event, item)"></ion-checkbox>
+
+                           <input type="hidden" formControlName="statusID" />
+                        </ion-col>
+
+                        <ion-col class="section-title" >
+                           <span [class.d-none]="!typesName()[idx]" [class.through-text]="item.get('status')?.value === true">
+                              {{item.get("name")?.value}}
+                           </span>
+
+                           <input [class.d-none]="typesName()[idx]" type="text" formControlName="name" (input)="onNameChanged()"/>
+                        </ion-col>
+                     </ion-row>
+                  
+                     @if(item.invalid && (item.dirty || item.touched)){
+                        <ion-text class="alert info-text alert-danger" color="danger">Une tâche est requise</ion-text>
+                     }
+                  </ion-col>
+
+                  <ion-col class="ion-text-center">
+                     <ion-icon class="action-icon text-6B3FF7" name="create" (click)="onEditTask(idx)"></ion-icon>
+                  </ion-col>
+
+                  <ion-col class="ion-text-center text-831919">
+                     <ion-icon class="action-icon" name="trash" (click)="onDeleteTask(idx)"></ion-icon>
+                  </ion-col>
+               </ion-row>
+            } 
+            @empty {
+               <ion-text color="info">Aucune tâche.</ion-text>
+            }
+         </div>         
+      </div>  
+
+      <div class="ion-padding ion-text-center">
+         <ion-button class="button--main button-float" (click)="onSubmitEdit(editionformGroup.value)" [strong]="true" [disabled]="editionformGroup.invalid">
+            Valider les modifications             
+         </ion-button>
+      </div>
+   </form>
 </ion-content>

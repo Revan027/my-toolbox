@@ -17,6 +17,10 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
+.action-icon{
+  font-size: var(--font-size-2xl);
+}
+
 .main-metric-number{
   font-size:var(--font-size-3xl); 
   font-family: var(--font-ui);
@@ -124,6 +128,10 @@
 
 .meta-text--white{
   color: white;
+}
+
+.through-text{
+  text-decoration: line-through;
 }
 
 @mixin card { 
